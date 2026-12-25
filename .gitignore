@@ -1,3 +1,9 @@
+# Ignore everything inside bin/
+bin/*
+
+# Except the .gitkeep file so the empty folder stays in Git
+!bin/.gitkeep
+
 # Prerequisites
 *.d
 
