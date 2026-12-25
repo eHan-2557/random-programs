@@ -4,6 +4,6 @@
 run: compile
 	@./coin_flipper $(ARGS)
 compile:
-	@gcc -O3 -march=native -o coin_flipper coin_flip.c
+	@gcc -Wall -O3 -march=native -o coin_flipper coin_flip.c
 clean:
 	rm -r coin_flipper 2> /dev/null
