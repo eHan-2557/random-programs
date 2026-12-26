@@ -16,14 +16,16 @@
 #define LARGE_SHIFT_CONSTANT 32
 #define SMALL_ODD 17
 #define MEDIUM_ODD 25
+#define DO_NOT_PRINT 1
 
 // Variables
 extern uint8_t no_printing_mode;
-extern uint64_t state[4];
+extern uint64_t rand_val;
+extern uint8_t shifts_left;
 
 // Prototypes
-void coin_flip(unsigned long flips);
-unsigned long parse_flips(const char *arg);
+void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode);
+uint64_t parse_flips(const char *arg);
 
 // Functions
 static inline uint64_t rotl(uint64_t x, uint8_t k){
@@ -41,18 +43,25 @@ static inline uint64_t split_mix64(uint64_t * x){
     return z;
 }
 
-static inline uint64_t step(uint64_t * s){
-    uint64_t t = rotl(s[0] + s[3], 23) + s[0];
+static inline void step(uint64_t * state){
+    if(shifts_left){
+        rand_val <<= 1;
+        shifts_left--;
+    }
+    else{
+        uint64_t t = rotl(state[0] + state[3], 23) + state[0];
 
-    // Random shifts
-    uint64_t shift_temp = s[1] << SMALL_ODD;
-    s[2] ^= s[0];
-    s[3] ^= s[1];
-    s[1] ^= s[2];
-    s[0] ^= s[3];
-    s[2] ^= shift_temp;
-    s[3] = rotl(s[3], 45);
-    return t;
+        // Random shifts
+        uint64_t shift_temp = state[1] << SMALL_ODD;
+        state[2] ^= state[0];
+        state[3] ^= state[1];
+        state[1] ^= state[2];
+        state[0] ^= state[3];
+        state[2] ^= shift_temp;
+        state[3] = rotl(state[3], 45);
+        rand_val = t;
+        shifts_left = 63;
+    }
 }
 
 #endif
