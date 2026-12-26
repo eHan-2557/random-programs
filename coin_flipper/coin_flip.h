@@ -18,11 +18,6 @@
 #define MEDIUM_ODD 25
 #define DO_NOT_PRINT 1
 
-// Variables
-extern uint8_t no_printing_mode;
-extern uint64_t rand_val;
-extern uint8_t shifts_left;
-
 // Prototypes
 void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode);
 uint64_t parse_flips(const char *arg);
@@ -43,7 +38,7 @@ static inline uint64_t split_mix64(uint64_t * x){
     return z;
 }
 
-static inline void step(uint64_t * state){
+static inline void step(uint64_t * state, uint64_t rand_val, uint8_t shifts_left){
     if(shifts_left){
         rand_val <<= 1;
         shifts_left--;

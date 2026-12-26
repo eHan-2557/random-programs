@@ -1,10 +1,6 @@
 #include "coin_flip.h"
 #include <stdint.h>
 
-// Variable declarations
-uint64_t rand_val = 0;
-uint8_t shifts_left = 0;
-
 int main(int argc, char ** argv){
     uint64_t state[4];
     uint64_t seed = time(NULL);
@@ -26,9 +22,11 @@ void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode){
     uint64_t ura = 0;
     uint64_t omote = 0;
     uint64_t total = 0;
+    uint64_t rand_val = 0;
+    uint8_t shifts_left = 0;
     if(mode & DO_NOT_PRINT){
         while(flips--){
-            step(state);
+            step(state, rand_val, shifts_left);
             if((rand_val >> 63) & 1){
                     omote++;
             }
@@ -38,7 +36,7 @@ void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode){
     }
     else{
         while(flips--){
-            step(state);
+            step(state, rand_val, shifts_left);
             if((rand_val >> 63) & 1){
                     printf("表が出た\n");
                     omote++;
