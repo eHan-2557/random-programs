@@ -1,5 +1,4 @@
 #include "coin_flip.h"
-#include <stdint.h>
 
 int main(int argc, char ** argv){
     uint64_t state[4];
@@ -26,7 +25,7 @@ void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode){
     uint8_t shifts_left = 0;
     if(mode & DO_NOT_PRINT){
         while(flips--){
-            step(state, rand_val, shifts_left);
+            rand_val = step(state, rand_val, &shifts_left);
             if((rand_val >> 63) & 1){
                     omote++;
             }
@@ -36,7 +35,7 @@ void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode){
     }
     else{
         while(flips--){
-            step(state, rand_val, shifts_left);
+            rand_val = step(state, rand_val, &shifts_left);
             if((rand_val >> 63) & 1){
                     printf("表が出た\n");
                     omote++;

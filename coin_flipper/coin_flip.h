@@ -38,10 +38,10 @@ static inline uint64_t split_mix64(uint64_t * x){
     return z;
 }
 
-static inline void step(uint64_t * state, uint64_t rand_val, uint8_t shifts_left){
-    if(shifts_left){
-        rand_val <<= 1;
-        shifts_left--;
+static inline uint64_t step(uint64_t * state, uint64_t rand_val, uint8_t * shifts_left){
+    if(*shifts_left){
+        (*shifts_left)--;
+        return rand_val <<= 1;
     }
     else{
         uint64_t t = rotl(state[0] + state[3], 23) + state[0];
@@ -54,8 +54,8 @@ static inline void step(uint64_t * state, uint64_t rand_val, uint8_t shifts_left
         state[0] ^= state[3];
         state[2] ^= shift_temp;
         state[3] = rotl(state[3], 45);
-        rand_val = t;
-        shifts_left = 63;
+        (*shifts_left) = 63;
+        return t;
     }
 }
 
