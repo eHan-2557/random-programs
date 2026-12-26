@@ -35,7 +35,8 @@ void coin_flip(unsigned long flips){
     }
     else{
         while(flips--){
-            if(rand() & 1){
+            uint64_t next_val = step(state);
+            if((next_val >> 63) & 1){
                     printf("表が出た\n");
                     omote++;
             }

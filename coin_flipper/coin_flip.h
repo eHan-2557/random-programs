@@ -19,6 +19,7 @@
 
 // Variables
 extern uint8_t no_printing_mode;
+extern uint64_t state[4];
 
 // Prototypes
 void coin_flip(unsigned long flips);
@@ -42,9 +43,15 @@ static inline uint64_t split_mix64(uint64_t * x){
 
 static inline uint64_t step(uint64_t * s){
     uint64_t t = rotl(s[0] + s[3], 23) + s[0];
-    for(int i = 0; i < 4; i++){
-        split_mix64(s+i);
-    }
+
+    // Random shifts
+    uint64_t shift_temp = s[1] << SMALL_ODD;
+    s[2] ^= s[0];
+    s[3] ^= s[1];
+    s[1] ^= s[2];
+    s[0] ^= s[3];
+    s[2] ^= shift_temp;
+    s[3] = rotl(s[3], 45);
     return t;
 }
 
