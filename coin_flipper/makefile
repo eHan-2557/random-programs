@@ -1,9 +1,12 @@
 .PHONY: run compile clean
 .DELETE_ON_ERROR:
 
+CC = gcc
+CFLAGS = -Wall -Wextra -g -O3 -march=native
+
 run: compile
-	@./coin_flipper $(ARGS)
+	@./../bin/coin_flipper $(ARGS)
 compile:
-	@gcc -Wall -O3 -march=native -o coin_flipper coin_flip.c
+	@gcc $(CFLAGS) -o ../bin/coin_flipper coin_flip.c
 clean:
-	rm -r coin_flipper 2> /dev/null
+	rm -r ../bin/coin_flipper 2> /dev/null
