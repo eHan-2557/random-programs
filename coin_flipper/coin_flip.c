@@ -24,12 +24,10 @@ void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode){
     uint64_t rand_val = 0;
     uint8_t shifts_left = 0;
     if(mode & DO_NOT_PRINT){
+        total = flips;
         while(flips--){
             rand_val = step(state, rand_val, &shifts_left);
-            if((rand_val >> 63) & 1){
-                    omote++;
-            }
-            total++;
+            omote += rand_val >> 63;
         }
         ura = total - omote;
     }
