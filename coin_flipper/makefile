@@ -9,4 +9,4 @@ run: compile
 compile:
 	@gcc $(CFLAGS) -o ../bin/coin_flipper coin_flip.c
 clean:
-	rm -r ../bin/coin_flipper 2> /dev/null
+	rm -rf ../bin/coin_flipper
