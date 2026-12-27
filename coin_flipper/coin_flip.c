@@ -1,19 +1,56 @@
 #include "coin_flip.h"
 
 int main(int argc, char ** argv){
+    // Parsing the input
+    uint64_t flips = 1;
+    uint8_t mode = 0;
+    for(int i = 1; i < argc; i++){
+        if(strcmp(argv[i], "-n") == 0){
+            mode |= DO_NOT_PRINT;
+            continue;
+        }
+        else if(strcmp(argv[i], "-u") == 0){
+            mode |= URANDOM;
+            continue;
+        }
+        else{
+            flips = parse_flips(argv[i]);
+            continue;
+        }
+    }
+
+    // Generating the seed
+    uint64_t seed = 0;
+    if(mode & URANDOM){
+        int fd = open("/dev/urandom", O_RDONLY);
+        if (fd < 0) {
+            perror("Failed to open /dev/urandom");
+            return EXIT_FAILURE;
+        }
+
+        ssize_t bytes_read = read(fd, &seed, sizeof(seed));
+        if(bytes_read != sizeof(seed)){
+            perror("Failed to read enough bytes from urandom");
+            close(fd);
+            return EXIT_FAILURE;
+        }
+        close(fd);
+    }
+    else{
+        seed = time(NULL);
+        seed = (seed << MEDIUM_ODD) ^ (seed >> (64 - MEDIUM_ODD));
+    }
+    printf("Seed: %lu\n", seed);
+
+    // Generating the four words
     uint64_t state[4];
-    uint64_t seed = time(NULL);
     state[0] = split_mix64(&seed);
     state[1] = split_mix64(&seed);
     state[2] = split_mix64(&seed);
     state[3] = split_mix64(&seed);
 
-    // parsingn the input and doing the action
-    if(argc > 2 && strcmp(argv[1], "-n") == 0){
-        coin_flip(parse_flips(argv[2]), state, DO_NOT_PRINT);
-    }
-    else if(argc > 1) coin_flip(parse_flips(argv[1]), state, 0);
-    else coin_flip(1, state, 0);
+    // Run the coin flip
+    coin_flip(flips, state, mode);
 }
 
 void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode){

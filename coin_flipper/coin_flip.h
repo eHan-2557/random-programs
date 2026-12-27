@@ -9,6 +9,9 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <errno.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <errno.h>
 
 // Constants
 #define GOLDEN_RATIO_64 0x9e3779b97f4a7c15ULL
@@ -16,7 +19,8 @@
 #define LARGE_SHIFT_CONSTANT 32
 #define SMALL_ODD 17
 #define MEDIUM_ODD 25
-#define DO_NOT_PRINT 1
+#define DO_NOT_PRINT 0b00000001
+#define URANDOM 0b00000010
 
 // Prototypes
 void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode);
