@@ -42,40 +42,42 @@ int main(int argc, char ** argv){
     }
     printf("Seed: %lu\n", seed);
 
-    // Generating the four words
-    uint64_t state[4];
-    state[0] = split_mix64(&seed);
-    state[1] = split_mix64(&seed);
-    state[2] = split_mix64(&seed);
-    state[3] = split_mix64(&seed);
+    // Creating the structs
+    struct rand_word rw = {
+        .word = 0,
+        .shifts_left = 0,
+    };
+    rw.state[0] = split_mix64(&seed);
+    rw.state[1] = split_mix64(&seed);
+    rw.state[2] = split_mix64(&seed);
+    rw.state[3] = split_mix64(&seed);
+
+    struct coin_flip_meta meta = {
+        .flips = flips,
+        .mode = mode
+    };
 
     // Run the coin flip
-    coin_flip(flips, state, mode);
+    coin_flip(meta, rw);
 }
 
-void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode){
-    printf("コイントスを%lu回する\n", flips);
+void coin_flip(struct coin_flip_meta meta, struct rand_word rw){
+    printf("コイントスを%lu回する\n", meta.flips);
     uint64_t ura = 0;
     uint64_t omote = 0;
     uint64_t total = 0;
-    struct rand_word rw = {
-        .word = 0,
-        .shifts_left = 0
-    };
-    uint64_t rand_val = 0;
-    uint8_t shifts_left = 0;
-    if(mode & DO_NOT_PRINT){
-        total = flips;
-        while(flips--){
-            rand_val = step(state, rand_val, &shifts_left);
-            omote += rand_val >> 63;
+    if(meta.mode & DO_NOT_PRINT){
+        total = meta.flips;
+        while(meta.flips--){
+            step(&rw);
+            omote += rw.word >> 63;
         }
         ura = total - omote;
     }
     else{
-        while(flips--){
-            rand_val = step(state, rand_val, &shifts_left);
-            if((rand_val >> 63) & 1){
+        while(meta.flips--){
+            step(&rw);
+            if((rw.word >> 63) & 1){
                     printf("表が出た\n");
                     omote++;
             }

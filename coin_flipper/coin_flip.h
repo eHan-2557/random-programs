@@ -11,12 +11,11 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
-#include <errno.h>
 
 // Constants
 #define GOLDEN_RATIO_64 0x9e3779b97f4a7c15ULL
-#define SMALL_SHIFT_CONSTANT 6
-#define LARGE_SHIFT_CONSTANT 32
+#define SMALL_SHIFT_CONSTANT 27
+#define LARGE_SHIFT_CONSTANT 30
 #define SMALL_ODD 17
 #define MEDIUM_ODD 25
 #define DO_NOT_PRINT 0b00000001
@@ -25,17 +24,17 @@
 // Structs
 struct coin_flip_meta {
     uint64_t flips;
-    uint64_t state[4];
     uint8_t mode;
 };
 
 struct rand_word {
     uint64_t word;
     uint8_t shifts_left;
+    uint64_t state[4];
 };
 
 // Prototypes
-void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode);
+void coin_flip(struct coin_flip_meta meta, struct rand_word rw);
 uint64_t parse_flips(const char *arg);
 
 // Functions
@@ -54,24 +53,24 @@ static inline uint64_t split_mix64(uint64_t * x){
     return z;
 }
 
-static inline uint64_t step(uint64_t * state, uint64_t rand_val, uint8_t * shifts_left){
-    if(*shifts_left){
-        (*shifts_left)--;
-        return rand_val <<= 1;
+static inline void step(struct rand_word * rw){
+    if(rw->shifts_left){
+        rw->shifts_left--;
+        rw->word <<= 1;
     }
     else{
-        uint64_t t = rotl(state[0] + state[3], 23) + state[0];
+        uint64_t t = rotl(rw->state[0] + rw->state[3], 23) + rw->state[0];
 
         // Random shifts
-        uint64_t shift_temp = state[1] << SMALL_ODD;
-        state[2] ^= state[0];
-        state[3] ^= state[1];
-        state[1] ^= state[2];
-        state[0] ^= state[3];
-        state[2] ^= shift_temp;
-        state[3] = rotl(state[3], 45);
-        (*shifts_left) = 63;
-        return t;
+        uint64_t shift_temp = rw->state[1] << SMALL_ODD;
+        rw->state[2] ^= rw->state[0];
+        rw->state[3] ^= rw->state[1];
+        rw->state[1] ^= rw->state[2];
+        rw->state[0] ^= rw->state[3];
+        rw->state[2] ^= shift_temp;
+        rw->state[3] = rotl(rw->state[3], 45);
+        rw->shifts_left = 63;
+        rw->word = t;
     }
 }
 
