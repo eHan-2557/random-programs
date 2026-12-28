@@ -22,6 +22,18 @@
 #define DO_NOT_PRINT 0b00000001
 #define URANDOM 0b00000010
 
+// Structs
+struct coin_flip_meta {
+    uint64_t flips;
+    uint64_t state[4];
+    uint8_t mode;
+};
+
+struct rand_word {
+    uint64_t word;
+    uint8_t shifts_left;
+};
+
 // Prototypes
 void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode);
 uint64_t parse_flips(const char *arg);

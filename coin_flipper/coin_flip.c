@@ -58,6 +58,10 @@ void coin_flip(uint64_t flips, uint64_t * state, uint8_t mode){
     uint64_t ura = 0;
     uint64_t omote = 0;
     uint64_t total = 0;
+    struct rand_word rw = {
+        .word = 0,
+        .shifts_left = 0
+    };
     uint64_t rand_val = 0;
     uint8_t shifts_left = 0;
     if(mode & DO_NOT_PRINT){
