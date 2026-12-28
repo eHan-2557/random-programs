@@ -53,7 +53,7 @@ static inline uint64_t split_mix64(uint64_t * x){
     return z;
 }
 
-static inline void step(struct rand_word * rw){
+static inline void step_sf(struct rand_word * rw){
     if(rw->shifts_left){
         rw->shifts_left--;
         rw->word <<= 1;
@@ -72,6 +72,20 @@ static inline void step(struct rand_word * rw){
         rw->shifts_left = 63;
         rw->word = t;
     }
+}
+
+static inline void step_simple(struct rand_word * rw){
+    uint64_t t = rotl(rw->state[0] + rw->state[3], 23) + rw->state[0];
+
+    // Random shifts
+    uint64_t shift_temp = rw->state[1] << SMALL_ODD;
+    rw->state[2] ^= rw->state[0];
+    rw->state[3] ^= rw->state[1];
+    rw->state[1] ^= rw->state[2];
+    rw->state[0] ^= rw->state[3];
+    rw->state[2] ^= shift_temp;
+    rw->state[3] = rotl(rw->state[3], 45);
+    rw->word = t;
 }
 
 #endif

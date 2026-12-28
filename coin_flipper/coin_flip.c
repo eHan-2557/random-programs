@@ -45,7 +45,7 @@ int main(int argc, char ** argv){
     // Creating the structs
     struct rand_word rw = {
         .word = 0,
-        .shifts_left = 0,
+        .shifts_left = 0
     };
     rw.state[0] = split_mix64(&seed);
     rw.state[1] = split_mix64(&seed);
@@ -68,15 +68,22 @@ void coin_flip(struct coin_flip_meta meta, struct rand_word rw){
     uint64_t total = 0;
     if(meta.mode & DO_NOT_PRINT){
         total = meta.flips;
+        uint64_t loops = meta.flips / 64;
+        meta.flips = meta.flips % 64;
+        while(loops--){
+            step_simple(&rw);
+            omote += __builtin_popcountl(rw.word);
+        }
+        if(meta.flips) step_simple(&rw);
         while(meta.flips--){
-            step(&rw);
             omote += rw.word >> 63;
+            rw.word <<= 1;
         }
         ura = total - omote;
     }
     else{
         while(meta.flips--){
-            step(&rw);
+            step_sf(&rw);
             if((rw.word >> 63) & 1){
                     printf("表が出た\n");
                     omote++;
