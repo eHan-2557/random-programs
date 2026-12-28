@@ -29,7 +29,6 @@ struct coin_flip_meta {
 
 struct rand_word {
     uint64_t word;
-    uint8_t shifts_left;
     uint64_t state[4];
 };
 
@@ -53,6 +52,7 @@ static inline uint64_t split_mix64(uint64_t * x){
     return z;
 }
 
+/* Depracated
 static inline void step_sf(struct rand_word * rw){
     if(rw->shifts_left){
         rw->shifts_left--;
@@ -73,6 +73,7 @@ static inline void step_sf(struct rand_word * rw){
         rw->word = t;
     }
 }
+*/
 
 static inline void step_simple(struct rand_word * rw){
     uint64_t t = rotl(rw->state[0] + rw->state[3], 23) + rw->state[0];
